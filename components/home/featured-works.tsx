@@ -42,6 +42,10 @@ export function FeaturedWorks({ works }: { works: ArtworkListItem[] }) {
             scrub: 0.7,
             invalidateOnRefresh: true,
             anticipatePin: 1,
+            // Pinning this section pushes everything below it down by the pin
+            // distance. Refreshing it first means the reveal triggers in later
+            // sections measure against the spaced-out layout, not the raw one.
+            refreshPriority: 1,
           },
         });
 

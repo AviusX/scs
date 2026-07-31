@@ -42,11 +42,35 @@ export function TextReveal({
         // where ARIA prohibits it.
         aria: "none",
         onSplit(self) {
+          // SplitText clips each line mask to its padding box, which cuts the
+          // descenders off Fraunces' y/g/p at rest. Grow the clip box and pull
+          // the extra height back out of the layout.
+          for (const mask of self.masks) {
+            const style = (mask as HTMLElement).style;
+            style.paddingBottom = "0.24em";
+            style.marginBottom = "-0.24em";
+            style.paddingTop = "0.12em";
+            style.marginTop = "-0.12em";
+          }
+
           const targets = mode === "lines" ? self.lines : self.chars;
-          return gsap.from(targets, {
-            yPercent: mode === "lines" ? 110 : 60,
-            autoAlpha: mode === "lines" ? undefined : 0,
-            rotate: mode === "lines" ? 2 : 0,
+          // fromTo, not from: `from` reads the element's current state as the
+          // end value, so a re-run that starts on an already-hidden element
+          // would animate 0 -> 0 and strand it invisible.
+          return gsap.fromTo(
+            targets,
+            {
+              // 130 rather than 110: the line has to clear the enlarged clip
+              // box above before it rises, or its ascenders peek out early.
+              yPercent: mode === "lines" ? 130 : 60,
+              autoAlpha: mode === "lines" ? undefined : 0,
+              rotate: mode === "lines" ? 2 : 0,
+              transformOrigin: "0% 100%",
+            },
+            {
+            yPercent: 0,
+            autoAlpha: mode === "lines" ? undefined : 1,
+            rotate: 0,
             transformOrigin: "0% 100%",
             duration: mode === "lines" ? 1.1 : 0.7,
             stagger: mode === "lines" ? 0.09 : 0.016,
@@ -54,8 +78,17 @@ export function TextReveal({
             delay,
             scrollTrigger: immediate
               ? undefined
-              : { trigger: el, start: "top 88%", once: true },
-          });
+              : {
+                  trigger: el,
+                  start: "top 88%",
+                  // Not `once`: a jump that clears the whole range in a single
+                  // update (anchor link, restored scroll position) kills a
+                  // `once` trigger before it ever plays, stranding the text at
+                  // opacity 0. Play-and-stay survives that.
+                  toggleActions: "play none none none",
+                },
+            },
+          );
         },
       });
       return () => split.revert();
@@ -97,15 +130,26 @@ export function FadeUp({
       if (prefersReducedMotion()) return;
 
       const targets = stagger ? Array.from(el.children) : el;
-      gsap.from(targets, {
-        y: distance,
-        autoAlpha: 0,
-        duration: 1.05,
-        stagger: stagger ? 0.12 : 0,
-        ease: "power3.out",
-        delay,
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
-      });
+      // fromTo, not from: `from` captures whatever the element currently looks
+      // like as its end state, so a re-run over an already-faded element locks
+      // it at opacity 0 forever.
+      gsap.fromTo(
+        targets,
+        { y: distance, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 1.05,
+          stagger: stagger ? 0.12 : 0,
+          ease: "power3.out",
+          delay,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        },
+      );
     },
     { scope: ref, dependencies: [delay, stagger, distance] },
   );
