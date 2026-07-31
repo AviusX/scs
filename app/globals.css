@@ -1,26 +1,232 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Tailwind v4 tokens.
+ * All values point at --th-* CSS variables emitted from lib/theme/themes.ts,
+ * so switching data-theme on <html> re-skins the entire site.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-*: initial;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-background: var(--th-background);
+  --color-background-deep: var(--th-background-deep);
+  --color-surface: var(--th-surface);
+  --color-surface-elevated: var(--th-surface-elevated);
+  --color-ink: var(--th-ink);
+  --color-ink-muted: var(--th-ink-muted);
+  --color-ink-faint: var(--th-ink-faint);
+  --color-primary: var(--th-primary);
+  --color-primary-deep: var(--th-primary-deep);
+  --color-on-primary: var(--th-on-primary);
+  --color-accent: var(--th-accent);
+  --color-accent-deep: var(--th-accent-deep);
+  --color-accent-ink: var(--th-accent-ink);
+  --color-accent-soft: var(--th-accent-soft);
+  --color-on-accent: var(--th-on-accent);
+  --color-rose: var(--th-rose);
+  --color-teal: var(--th-teal);
+  --color-border: var(--th-border);
+  --color-border-strong: var(--th-border-strong);
+  --color-success: var(--th-success);
+  --color-danger: var(--th-danger);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+
+  --radius-sm: var(--th-radius-sm);
+  --radius-md: var(--th-radius-md);
+  --radius-lg: var(--th-radius-lg);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-figtree);
+
+  --ease-sacred: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-bloom: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-slow-spin: slow-spin 90s linear infinite;
+  --animate-slow-spin-reverse: slow-spin 120s linear infinite reverse;
+
+  @keyframes slow-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--th-background);
+    color: var(--th-ink);
+    font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--th-accent);
+    color: var(--th-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--th-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+    font-weight: 480;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Lenis recommendations */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  /* Display serif with Fraunces' expressive optical axis */
+  .font-display {
+    font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+    font-variation-settings: "opsz" 72;
+  }
+
+  .font-display-italic {
+    font-family: var(--font-fraunces-italic), ui-serif, Georgia, serif;
+    font-variation-settings: "opsz" 72;
+    font-style: italic;
+  }
+
+  /* Fine paper-grain overlay for large surfaces */
+  .texture-grain {
+    position: relative;
+  }
+  .texture-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Thin gold hairline used as section dividers */
+  .hairline-gold {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--th-accent) 20%,
+      var(--th-accent) 80%,
+      transparent
+    );
+    height: 1px;
+    opacity: 0.7;
+  }
+
+  /* Small uppercase kicker labels */
+  .kicker {
+    font-size: 0.6875rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--th-accent-ink);
+    font-weight: 600;
+  }
+
+  .ornament {
+    opacity: var(--th-ornament-opacity);
+  }
+
+  /* Hide native cursor when the custom cursor is active */
+  .custom-cursor-active,
+  .custom-cursor-active a,
+  .custom-cursor-active button,
+  .custom-cursor-active [role="button"] {
+    cursor: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-cursor-active,
+    .custom-cursor-active a,
+    .custom-cursor-active button,
+    .custom-cursor-active [role="button"] {
+      cursor: auto;
+    }
+  }
+
+  .scroll-cue-line {
+    animation: scroll-cue 2.2s ease-in-out infinite;
+  }
+
+  /* Hero entrance: pure CSS so the LCP text paints without waiting for JS. */
+  .hero-rise {
+    animation: hero-rise 1.05s var(--ease-bloom) both;
+    animation-delay: var(--rise-delay, 0s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-rise {
+      animation: none;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      /* 0.01 instead of 0: elements entering at opacity 0 are excluded from
+         LCP, which would otherwise fall back to a late, font-blocked repaint
+         of a smaller element. */
+      opacity: 0.01;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scroll-cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    55% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue-line,
+    .animate-slow-spin,
+    .animate-slow-spin-reverse {
+      animation: none;
+    }
+  }
 }
