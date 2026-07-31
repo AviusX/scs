@@ -14,8 +14,16 @@ export async function GET(request: Request) {
   // Runs at request time only — never during build prerendering.
   await connection();
 
+  // Vercel Cron sends `Authorization: Bearer $CRON_SECRET` automatically once
+  // the variable exists. Outside development an absent secret would leave the
+  // sweeper world-callable, so refuse to run rather than serve it unguarded.
   const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("CRON_SECRET is not set — refusing to expose the reservation sweeper.");
+      return NextResponse.json({ error: "Cron is not configured" }, { status: 503 });
+    }
+  } else if (request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

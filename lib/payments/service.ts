@@ -32,10 +32,28 @@ const provider: PaymentProviderAdapter = stripeProvider;
 /** A checkout failure whose message is safe to show a visitor verbatim. */
 export class CheckoutError extends Error {}
 
+/**
+ * STRIPE_WEBHOOK_SECRET is in here deliberately: without it nothing can ever
+ * settle, so a checkout would reserve the originals and then strand them until
+ * the sweeper runs. Better to keep the button closed than to take the money.
+ */
+const REQUIRED_PAYMENT_ENV = [
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "SUPABASE_SECRET_KEY",
+] as const;
+
+let warnedAboutEnv = false;
+
 export function paymentsConfigured(): boolean {
-  return Boolean(
-    process.env.STRIPE_SECRET_KEY && process.env.SUPABASE_SECRET_KEY,
-  );
+  const missing = REQUIRED_PAYMENT_ENV.filter((name) => !process.env[name]);
+  if (missing.length > 0 && !warnedAboutEnv) {
+    warnedAboutEnv = true;
+    console.error(
+      `[payments] Checkout is disabled — missing environment variables: ${missing.join(", ")}`,
+    );
+  }
+  return missing.length === 0;
 }
 
 function siteUrl(): string {
@@ -115,6 +133,80 @@ async function buildLineItems(
     currency: item.currency,
     imageUrl: firstImage.get(item.artwork_id) ?? null,
   }));
+}
+
+/** Why a cart line cannot be taken to checkout right now. */
+export type CartItemIssue = "sold" | "held" | "unavailable" | "no_price" | "missing";
+
+export interface CartItemStatus {
+  id: string;
+  title: string;
+  ok: boolean;
+  /** Price re-resolved under the checkout region, so display matches charge. */
+  amountMinor: number | null;
+  currency: string | null;
+  issue?: CartItemIssue;
+}
+
+/**
+ * Read-only dry run of the availability and pricing checks inside
+ * reserve_artworks_for_checkout. The RPC stays the authority — this exists so
+ * the cart can drop sold pieces and refresh stale prices before the visitor is
+ * bounced off a Stripe redirect with an opaque failure.
+ */
+export async function validateCart(
+  artworkIds: string[],
+  regionCode: string,
+): Promise<CartItemStatus[]> {
+  const admin = createSupabaseAdminClient();
+  const currency = await regionCurrency(admin, regionCode);
+
+  const { data: rows, error } = await admin
+    .from("artworks")
+    .select("id, title, status, reserved_until, is_published")
+    .in("id", artworkIds);
+  if (error) throw new Error(`validateCart failed: ${error.message}`);
+
+  const byId = new Map((rows ?? []).map((row) => [row.id as string, row]));
+  const now = Date.now();
+
+  return Promise.all(
+    artworkIds.map(async (id): Promise<CartItemStatus> => {
+      const row = byId.get(id);
+      if (!row) {
+        return { id, title: "This piece", ok: false, amountMinor: null, currency: null, issue: "missing" };
+      }
+
+      const base = { id, title: row.title as string, amountMinor: null, currency: null };
+      if (!row.is_published) return { ...base, ok: false, issue: "unavailable" };
+      if (row.status === "sold") return { ...base, ok: false, issue: "sold" };
+
+      // A lapsed reservation counts as available; the RPC overwrites it.
+      const reservedUntil = row.reserved_until ? Date.parse(row.reserved_until as string) : null;
+      if (row.status === "reserved" && reservedUntil !== null && reservedUntil > now) {
+        return { ...base, ok: false, issue: "held" };
+      }
+
+      const { data: priceRows } = await admin.rpc("resolve_artwork_price", {
+        p_artwork_id: id,
+        p_region_code: regionCode,
+      });
+      const price = (priceRows as { currency: string; amount_minor: number }[] | null)?.[0];
+      if (!price || price.amount_minor === null) {
+        return { ...base, ok: false, issue: "no_price" };
+      }
+      if (price.currency.toLowerCase() !== currency.toLowerCase()) {
+        return { ...base, ok: false, issue: "no_price" };
+      }
+
+      return {
+        ...base,
+        ok: true,
+        amountMinor: Number(price.amount_minor),
+        currency: price.currency.toLowerCase(),
+      };
+    }),
+  );
 }
 
 export async function startCheckout(

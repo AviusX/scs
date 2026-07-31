@@ -148,10 +148,17 @@ export async function POST(request: Request) {
   }
 
   if (journal) {
-    await admin
+    const { error: markError } = await admin
       .from("payment_webhook_events")
       .update({ processed_at: new Date().toISOString() })
       .eq("id", journal.id);
+    // The work is already committed, so still return 200 — but a stuck
+    // unprocessed row means the next retry re-runs the (idempotent) handler.
+    if (markError) {
+      console.warn(
+        `Could not mark webhook ${parsed.providerEventId} processed: ${markError.message}`,
+      );
+    }
   }
 
   return NextResponse.json({ received: true });

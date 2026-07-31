@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useCart, type CartItem } from "@/lib/cart/cart-context";
+import { noticeMessage, useCartValidation } from "@/lib/cart/use-cart-validation";
 import { startCheckoutAction } from "@/lib/payments/actions";
 import { formatPrice } from "@/lib/pricing/format";
 import { TransitionLink } from "@/components/motion/page-transition";
@@ -77,7 +78,7 @@ function CartDrawerEmpty({ onNavigate }: { onNavigate: () => void }) {
       <TransitionLink
         href="/gallery"
         onClick={onNavigate}
-        className="mt-6 rounded-full border border-border-strong px-6 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent-deep"
+        className="btn-outline mt-6 px-6 py-3 text-sm"
       >
         Discover the originals
       </TransitionLink>
@@ -89,9 +90,11 @@ export function CartDrawer() {
   const { items, count, isOpen, closeCart, removeItem } = useCart();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const { removed, blocked, checking, revalidate } = useCartValidation(isOpen);
 
   const currencyTotals = useMemo(() => totalsByCurrency(items), [items]);
   const mixedCurrencies = currencyTotals.size > 1;
+  const notices = [...removed, ...blocked];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -105,11 +108,13 @@ export function CartDrawer() {
   const proceedToCheckout = () => {
     setError(null);
     startTransition(async () => {
+      if (!(await revalidate())) return;
       const result = await startCheckoutAction(items.map((i) => i.id));
       if (result.url) {
         window.location.assign(result.url);
       } else {
         setError(result.error ?? "Something went wrong. Please try again.");
+        void revalidate();
       }
     });
   };
@@ -176,6 +181,19 @@ export function CartDrawer() {
             </ul>
 
             <footer className="border-t border-border px-6 py-6">
+              {notices.length > 0 && (
+                <div
+                  role="status"
+                  className="mb-5 rounded-md border border-accent/40 bg-accent-soft/40 px-4 py-3"
+                >
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
+                    {notices.map((notice) => (
+                      <li key={notice.id}>{noticeMessage(notice)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="hairline-gold mb-5" />
 
               <div className="space-y-2">
@@ -210,13 +228,21 @@ export function CartDrawer() {
               <button
                 type="button"
                 onClick={proceedToCheckout}
-                disabled={pending}
+                disabled={pending || checking || blocked.length > 0}
                 className="mt-5 w-full rounded-full bg-primary py-4 text-sm font-semibold tracking-wide text-on-primary transition-all duration-300 hover:bg-primary-deep hover:shadow-[0_14px_44px_-14px_var(--th-primary)] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {pending ? "Preparing your checkout…" : "Proceed to checkout"}
+                {pending
+                  ? "Preparing your checkout…"
+                  : checking
+                    ? "Checking availability…"
+                    : "Proceed to checkout"}
               </button>
 
-              {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+              {error && (
+                <p role="alert" className="mt-3 text-sm text-danger">
+                  {error}
+                </p>
+              )}
 
               <TransitionLink
                 href="/cart"

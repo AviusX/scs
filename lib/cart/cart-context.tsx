@@ -25,6 +25,23 @@ export interface CartItem {
   currency: string;
 }
 
+/**
+ * Server verdict for one cart line. Structurally matches CartItemStatus from
+ * the payments service, redeclared here so this client module stays free of
+ * server-only imports.
+ */
+export interface CartItemVerdict {
+  id: string;
+  title: string;
+  ok: boolean;
+  amountMinor: number | null;
+  currency: string | null;
+  issue?: "sold" | "held" | "unavailable" | "no_price" | "missing";
+}
+
+/** Lines that are gone for good rather than temporarily blocked. */
+const REMOVABLE_ISSUES = new Set(["sold", "missing", "unavailable"]);
+
 interface CartContextValue {
   items: CartItem[];
   count: number;
@@ -33,6 +50,8 @@ interface CartContextValue {
   has: (id: string) => boolean;
   addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
+  /** Drops sold/vanished lines and refreshes prices; returns the dropped ones. */
+  reconcile: (verdicts: CartItemVerdict[]) => CartItemVerdict[];
   clear: () => void;
   openCart: () => void;
   closeCart: () => void;
@@ -109,6 +128,40 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     updateItems((prev) => prev.filter((i) => i.id !== id));
   }, []);
 
+  const reconcile = useCallback((verdicts: CartItemVerdict[]) => {
+    const byId = new Map(verdicts.map((v) => [v.id, v]));
+    const dropped = verdicts.filter(
+      (v) => !v.ok && v.issue && REMOVABLE_ISSUES.has(v.issue),
+    );
+    const droppedIds = new Set(dropped.map((v) => v.id));
+
+    updateItems((prev) => {
+      let changed = false;
+      const next: CartItem[] = [];
+      for (const item of prev) {
+        if (droppedIds.has(item.id)) {
+          changed = true;
+          continue;
+        }
+        const verdict = byId.get(item.id);
+        if (
+          verdict?.ok &&
+          verdict.amountMinor !== null &&
+          verdict.currency !== null &&
+          (verdict.amountMinor !== item.amountMinor || verdict.currency !== item.currency)
+        ) {
+          changed = true;
+          next.push({ ...item, amountMinor: verdict.amountMinor, currency: verdict.currency });
+          continue;
+        }
+        next.push(item);
+      }
+      return changed ? next : prev;
+    });
+
+    return dropped;
+  }, []);
+
   const clear = useCallback(() => updateItems(() => []), []);
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -123,11 +176,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       has,
       addItem,
       removeItem,
+      reconcile,
       clear,
       openCart,
       closeCart,
     }),
-    [items, hydrated, isOpen, has, addItem, removeItem, clear, openCart, closeCart],
+    [
+      items,
+      hydrated,
+      isOpen,
+      has,
+      addItem,
+      removeItem,
+      reconcile,
+      clear,
+      openCart,
+      closeCart,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

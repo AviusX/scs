@@ -148,11 +148,13 @@ function normalizeEvent(event: Stripe.Event): NormalizedWebhookEvent {
       };
     }
 
+    // charge.refund.updated belongs here rather than with the charge events:
+    // its data.object is a Refund, not a Charge (it is the legacy sibling of
+    // refund.updated for certain payment methods). Accounts subscribed to both
+    // deliver twice, which apply_refund absorbs — it upserts on the refund id.
     case "refund.created":
     case "refund.updated":
     case "refund.failed":
-      return normalizeRefund(event.data.object);
-
     case "charge.refund.updated":
       return normalizeRefund(event.data.object);
 
