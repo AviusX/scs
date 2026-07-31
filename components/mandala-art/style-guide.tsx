@@ -96,7 +96,7 @@ export function StyleGuide() {
                 <TransitionLink
                   href={`/gallery?category=${style.slug}`}
                   data-cursor-label="Browse"
-                  className="justify-self-start rounded-full border border-border-strong px-6 py-3 text-xs font-medium tracking-[0.18em] whitespace-nowrap text-ink uppercase transition-colors duration-300 hover:border-accent hover:text-accent-deep md:justify-self-end"
+                  className="btn-outline justify-self-start px-6 py-3 text-xs font-medium tracking-[0.18em] whitespace-nowrap uppercase md:justify-self-end"
                 >
                   See {style.name}
                 </TransitionLink>

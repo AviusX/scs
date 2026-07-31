@@ -150,6 +150,18 @@
     opacity: 0.7;
   }
 
+  /*
+   * Glyph-hugging halo. Lets small copy sit directly on the particle mandala
+   * without laying an opaque plate over the artwork — the wash follows the
+   * letterforms instead of boxing them.
+   */
+  .text-halo {
+    text-shadow:
+      0 0 8px var(--th-background),
+      0 0 20px var(--th-background),
+      0 0 36px color-mix(in srgb, var(--th-background) 80%, transparent);
+  }
+
   /* Small uppercase kicker labels */
   .kicker {
     font-size: 0.6875rem;
@@ -161,6 +173,39 @@
 
   .ornament {
     opacity: var(--th-ornament-opacity);
+  }
+
+  /*
+   * Secondary CTA. Outline buttons sit over particle fields, artwork and
+   * ornaments, so the pill carries its own translucent plate rather than
+   * relying on whatever happens to be behind it.
+   */
+  .btn-outline {
+    border-radius: var(--th-radius-full);
+    border: 1px solid var(--th-border-strong);
+    background: color-mix(in srgb, var(--th-surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    color: var(--th-ink);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--th-ink) 6%, transparent);
+    transition:
+      border-color 0.3s var(--ease-bloom),
+      background-color 0.3s var(--ease-bloom),
+      color 0.3s var(--ease-bloom),
+      box-shadow 0.3s var(--ease-bloom);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--th-accent);
+    background: color-mix(in srgb, var(--th-surface) 96%, transparent);
+    color: var(--th-accent-deep);
+    box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--th-ink) 32%, transparent);
+  }
+
+  .btn-outline:disabled,
+  .btn-outline[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   /* Hide native cursor when the custom cursor is active */

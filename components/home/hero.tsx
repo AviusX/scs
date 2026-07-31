@@ -64,9 +64,9 @@ export function Hero() {
             the particle mandala; feathers out so the artwork stays present. */}
         <div
           aria-hidden
-          className="absolute -inset-x-[16vw] -inset-y-[12vh] -z-10 bg-[radial-gradient(ellipse_55%_52%_at_center,var(--th-background)_18%,color-mix(in_srgb,var(--th-background)_72%,transparent)_52%,transparent_78%)]"
+          className="absolute -inset-x-[18vw] -inset-y-[16vh] -z-10 bg-[radial-gradient(ellipse_62%_58%_at_center,var(--th-background)_32%,color-mix(in_srgb,var(--th-background)_84%,transparent)_54%,color-mix(in_srgb,var(--th-background)_45%,transparent)_70%,transparent_84%)]"
         />
-        <p className="kicker hero-rise" style={riseDelay(0.05)}>
+        <p className="kicker text-halo hero-rise" style={riseDelay(0.05)}>
           Original mandala paintings · Roohi Ek Ardaas
         </p>
 
@@ -83,7 +83,7 @@ export function Hero() {
         </h1>
 
         <p
-          className="hero-rise mt-7 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg"
+          className="hero-rise text-halo mt-7 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg"
           style={riseDelay(0.46)}
         >
           Every circle suggests wholeness. Every line holds meaning. One-of-a-kind
@@ -104,7 +104,7 @@ export function Hero() {
           </TransitionLink>
           <TransitionLink
             href="/mandala-art"
-            className="group rounded-full border border-border-strong bg-background/70 px-8 py-3.5 text-sm font-medium tracking-wide text-ink backdrop-blur-sm transition-colors duration-300 hover:border-accent hover:text-accent-deep"
+            className="btn-outline group px-8 py-3.5 text-sm font-medium tracking-wide"
           >
             What is a Mandala?
             <span className="ml-2 inline-block transition-transform duration-300 group-hover:translate-x-1">
@@ -121,7 +121,7 @@ export function Hero() {
         style={riseDelay(0.9)}
       >
         <div className="flex flex-col items-center gap-2 text-ink-muted">
-          <span className="text-[0.65rem] tracking-[0.3em] uppercase">Scroll</span>
+          <span className="text-halo text-[0.65rem] tracking-[0.3em] uppercase">Scroll</span>
           <span className="block h-10 w-px overflow-hidden bg-border-strong">
             <span className="scroll-cue-line block h-full w-full origin-top bg-accent" />
           </span>

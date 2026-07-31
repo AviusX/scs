@@ -38,7 +38,7 @@ export function PurchasePanel({ artwork }: { artwork: ArtworkDetail }) {
         </p>
         <TransitionLink
           href="/gallery"
-          className="mt-5 inline-block rounded-full border border-border-strong px-6 py-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent-deep"
+          className="btn-outline mt-5 inline-block px-6 py-3 text-sm"
         >
           Browse available originals
         </TransitionLink>
@@ -94,7 +94,7 @@ export function PurchasePanel({ artwork }: { artwork: ArtworkDetail }) {
               currency: price.currency,
             })
           }
-          className="flex-1 rounded-full border border-border-strong px-8 py-4 text-sm font-medium tracking-wide text-ink transition-colors duration-300 hover:border-accent hover:text-accent-deep disabled:cursor-default disabled:opacity-60"
+          className="btn-outline flex-1 px-8 py-4 text-sm font-medium tracking-wide"
         >
           {inCart ? "In your cart" : "Add to cart"}
         </button>

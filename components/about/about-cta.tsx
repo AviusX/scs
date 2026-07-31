@@ -38,7 +38,7 @@ export function AboutCta() {
           </TransitionLink>
           <TransitionLink
             href="/mandala-art"
-            className="group inline-flex items-center gap-2 rounded-full border border-border-strong px-10 py-4 text-sm font-medium tracking-wide text-ink transition-colors duration-300 hover:border-accent hover:text-accent-deep"
+            className="btn-outline group inline-flex items-center gap-2 px-10 py-4 text-sm font-medium tracking-wide"
           >
             Understand the art
             <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">

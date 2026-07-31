@@ -69,7 +69,7 @@ export function TestimonialStrip({ testimonials }: { testimonials: Testimonial[]
 
         <TransitionLink
           href="/testimonials"
-          className="mt-10 rounded-full border border-on-primary/30 px-7 py-3 text-sm text-on-primary transition-all duration-300 hover:border-accent hover:text-accent"
+          className="mt-10 rounded-full border border-on-primary/30 bg-on-primary/10 px-7 py-3 text-sm text-on-primary backdrop-blur-sm transition-colors duration-300 hover:border-on-primary/50 hover:bg-on-primary/20"
         >
           Read all testimonials
         </TransitionLink>

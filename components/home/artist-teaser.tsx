@@ -40,13 +40,19 @@ export function ArtistTeaser() {
             <MandalaOrnament seed={13} rings={7} className="size-full" />
           </div>
           <div className="absolute inset-[18%] flex items-center justify-center rounded-full bg-surface shadow-[0_30px_80px_-40px_rgba(30,27,46,0.35)]">
-            <div className="px-8 text-center">
-              <p className="font-display-italic text-2xl leading-snug text-primary sm:text-[1.7rem]">
-                “Patience becomes a form of devotion, and repetition a method of
-                attaining clarity.”
+            <div className="px-8 text-center sm:px-14">
+              <p className="text-balance font-display-italic text-[clamp(1.15rem,1.6vw,1.45rem)] leading-[1.5] text-primary">
+                Patience becomes a form of devotion, and repetition a method
+                of attaining clarity.
               </p>
+              <div className="hairline-gold mx-auto mt-4 w-10 sm:mt-6" />
+              <p className="kicker mt-3 text-[0.6rem] sm:mt-4">Roohi Ek Ardaas</p>
             </div>
           </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-[21%] rounded-full border border-border/70"
+          />
         </div>
 
         <div>

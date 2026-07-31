@@ -79,7 +79,7 @@ export function Header() {
         className={`fixed inset-x-0 top-0 z-[100] transition-all duration-500 ${
           scrolled
             ? "border-b border-border/70 bg-background/85 backdrop-blur-md"
-            : "border-b border-transparent bg-gradient-to-b from-background/90 via-background/55 to-transparent"
+            : "border-b border-transparent bg-gradient-to-b from-background/95 via-background/72 to-transparent"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:h-[4.5rem] sm:px-8">
@@ -90,7 +90,7 @@ export function Header() {
             >
               <MandalaOrnament seed={3} rings={3} className="size-full" />
             </span>
-            <span className="flex flex-col leading-none">
+            <span className="text-halo flex flex-col leading-none">
               <span className="font-display text-[0.95rem] tracking-wide text-ink sm:text-base">
                 Sacred Circles of the Soul
               </span>
@@ -107,7 +107,7 @@ export function Header() {
                 <TransitionLink
                   key={item.href}
                   href={item.href}
-                  className={`relative text-[0.8rem] tracking-[0.14em] uppercase transition-colors ${
+                  className={`text-halo relative text-[0.8rem] tracking-[0.14em] uppercase transition-colors ${
                     active ? "text-accent-deep" : "text-ink-muted hover:text-ink"
                   }`}
                 >

@@ -46,7 +46,7 @@ const STYLES: StyleEntry[] = [
 
 export function StylesSection() {
   return (
-    <section className="bg-background py-28 sm:py-36">
+    <section className="bg-background py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <p className="kicker">Four languages of the circle</p>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
@@ -65,13 +65,13 @@ export function StylesSection() {
           </TransitionLink>
         </div>
 
-        <FadeUp stagger className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <FadeUp stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STYLES.map((style) => (
             <TransitionLink
               key={style.slug}
               href={`/gallery?category=${style.slug}`}
               data-cursor-label="Browse"
-              className="group relative overflow-hidden rounded-md border border-border bg-surface p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_24px_60px_-30px_rgba(30,27,46,0.3)]"
+              className="group relative flex flex-col overflow-hidden rounded-md border border-border bg-surface p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_24px_60px_-30px_rgba(30,27,46,0.3)]"
             >
               {style.specialty && (
                 <span className="absolute top-5 right-5 rounded-full bg-accent-soft px-3 py-1 text-[0.58rem] font-semibold tracking-[0.18em] text-accent-deep uppercase">
@@ -85,7 +85,7 @@ export function StylesSection() {
                 {style.name}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">{style.blurb}</p>
-              <span className="mt-6 inline-block text-[0.65rem] tracking-[0.24em] text-ink-faint uppercase transition-colors group-hover:text-accent-deep">
+              <span className="mt-auto inline-block pt-6 text-[0.65rem] tracking-[0.24em] text-ink-faint uppercase transition-colors group-hover:text-accent-deep">
                 Explore {style.name} →
               </span>
             </TransitionLink>

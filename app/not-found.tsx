@@ -13,7 +13,7 @@ export default function NotFound() {
       </h1>
       <TransitionLink
         href="/"
-        className="mt-10 rounded-full border border-border-strong px-8 py-3.5 text-sm text-ink transition-colors hover:border-accent hover:text-accent-deep"
+        className="btn-outline mt-10 px-8 py-3.5 text-sm"
       >
         Return to stillness
       </TransitionLink>
