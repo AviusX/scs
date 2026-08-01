@@ -64,10 +64,12 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       root
       options={{
         autoRaf: false,
-        lerp: 0.105,
-        duration: 1.2,
+        // Tuned to stay smooth without trailing the wheel: at lerp 0.105 the
+        // page visibly kept moving after input stopped, which reads as lag.
+        lerp: 0.16,
+        duration: 0.9,
         smoothWheel: true,
-        wheelMultiplier: 1,
+        wheelMultiplier: 1.15,
         touchMultiplier: 1.6,
         anchors: true,
       }}

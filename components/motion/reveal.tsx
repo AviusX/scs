@@ -72,15 +72,17 @@ export function TextReveal({
             autoAlpha: mode === "lines" ? undefined : 1,
             rotate: 0,
             transformOrigin: "0% 100%",
-            duration: mode === "lines" ? 1.1 : 0.7,
-            stagger: mode === "lines" ? 0.09 : 0.016,
+            duration: mode === "lines" ? 0.85 : 0.55,
+            stagger: mode === "lines" ? 0.07 : 0.012,
             ease: "power4.out",
             delay,
             scrollTrigger: immediate
               ? undefined
               : {
                   trigger: el,
-                  start: "top 88%",
+                  // Slightly ahead of the fold so copy is already in motion by
+                  // the time it is comfortably readable.
+                  start: "top 92%",
                   // Not `once`: a jump that clears the whole range in a single
                   // update (anchor link, restored scroll position) kills a
                   // `once` trigger before it ever plays, stranding the text at
@@ -139,13 +141,13 @@ export function FadeUp({
         {
           y: 0,
           autoAlpha: 1,
-          duration: 1.05,
-          stagger: stagger ? 0.12 : 0,
+          duration: 0.75,
+          stagger: stagger ? 0.08 : 0,
           ease: "power3.out",
           delay,
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 92%",
             toggleActions: "play none none none",
           },
         },

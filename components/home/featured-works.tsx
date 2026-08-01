@@ -27,9 +27,12 @@ export function FeaturedWorks({ works }: { works: ArtworkListItem[] }) {
       mm.add("(min-width: 768px)", () => {
         const distance = () => track.scrollWidth - window.innerWidth;
 
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
+        // One scrubbed timeline drives both the track and the per-card
+        // parallax. Separate ScrollTriggers per card meant N+1 progress
+        // calculations on every scroll frame for motion that shares an
+        // identical start and end.
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
           scrollTrigger: {
             trigger: section,
             start: "top top",
@@ -39,7 +42,7 @@ export function FeaturedWorks({ works }: { works: ArtworkListItem[] }) {
             // false — without explicit spacing the next section scrolls up
             // over the pinned gallery.
             pinSpacing: true,
-            scrub: 0.7,
+            scrub: 0.5,
             invalidateOnRefresh: true,
             anticipatePin: 1,
             // Pinning this section pushes everything below it down by the pin
@@ -49,26 +52,23 @@ export function FeaturedWorks({ works }: { works: ArtworkListItem[] }) {
           },
         });
 
+        tl.to(track, { x: () => -distance() }, 0);
+
         // Inner parallax: images drift against the track direction
         const cards = track.querySelectorAll("[data-featured-card]");
         cards.forEach((card, i) => {
-          gsap.fromTo(
+          tl.fromTo(
             card,
             { y: i % 2 === 0 ? 0 : 34 },
-            {
-              y: i % 2 === 0 ? 34 : 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: () => `+=${distance()}`,
-                scrub: 1.1,
-              },
-            },
+            { y: i % 2 === 0 ? 34 : 0 },
+            0,
           );
         });
 
-        return () => tween.scrollTrigger?.kill();
+        return () => {
+          tl.scrollTrigger?.kill();
+          tl.kill();
+        };
       });
 
       return () => mm.revert();
@@ -96,15 +96,18 @@ export function FeaturedWorks({ works }: { works: ArtworkListItem[] }) {
             ref={trackRef}
             className="flex w-max items-start gap-6 px-5 sm:px-8 md:gap-10 md:pr-[38vw]"
           >
-            {works.map((work, i) => (
+            {works.map((work) => (
               <div
                 key={work.id}
                 data-featured-card
                 className="w-[74vw] shrink-0 sm:w-[46vw] md:w-[30vw] lg:w-[26vw]"
               >
+                {/* No priority: the hero is a full viewport tall, so nothing
+                    in this gallery is ever above the fold. Fetching these
+                    eagerly put ~600KB of artwork in front of the hero's own
+                    paint. */}
                 <ArtworkCard
                   artwork={work}
-                  priority={i < 2}
                   sizes="(max-width: 640px) 74vw, (max-width: 1024px) 46vw, 28vw"
                 />
               </div>

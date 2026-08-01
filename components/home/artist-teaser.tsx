@@ -22,7 +22,7 @@ export function ArtistTeaser() {
           trigger: section,
           start: "top bottom",
           end: "bottom top",
-          scrub: 1.4,
+          scrub: 0.9,
         },
       });
     },

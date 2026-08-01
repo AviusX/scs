@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "The Artist",
   description:
     "Meet Ruby Bhatnagar, painting as Roohi Ek Ardaas — a self-taught mandala artist whose sacred geometry debuted at Sacred Circles, Gaiety Theatre, Shimla.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

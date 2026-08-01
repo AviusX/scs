@@ -183,9 +183,10 @@
   .btn-outline {
     border-radius: var(--th-radius-full);
     border: 1px solid var(--th-border-strong);
-    background: color-mix(in srgb, var(--th-surface) 86%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(1.1);
-    backdrop-filter: blur(10px) saturate(1.1);
+    /* Deliberately not backdrop-filter: these pills sit over the hero's
+       animating canvas, and a live blur forces the compositor to re-sample
+       the layer behind them every frame. A near-opaque plate reads the same. */
+    background: color-mix(in srgb, var(--th-surface) 94%, transparent);
     color: var(--th-ink);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--th-ink) 6%, transparent);
     transition:
@@ -197,7 +198,7 @@
 
   .btn-outline:hover {
     border-color: var(--th-accent);
-    background: color-mix(in srgb, var(--th-surface) 96%, transparent);
+    background: var(--th-surface);
     color: var(--th-accent-deep);
     box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--th-ink) 32%, transparent);
   }
@@ -231,7 +232,7 @@
 
   /* Hero entrance: pure CSS so the LCP text paints without waiting for JS. */
   .hero-rise {
-    animation: hero-rise 1.05s var(--ease-bloom) both;
+    animation: hero-rise 0.7s var(--ease-bloom) both;
     animation-delay: var(--rise-delay, 0s);
   }
 

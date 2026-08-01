@@ -50,10 +50,10 @@ export function CustomCursor() {
     document.documentElement.classList.add("custom-cursor-active");
     gsap.set(badge, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
 
-    const dotX = gsap.quickTo(dot, "x", { duration: 0.12, ease: "power2.out" });
-    const dotY = gsap.quickTo(dot, "y", { duration: 0.12, ease: "power2.out" });
-    const ringX = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3.out" });
-    const ringY = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3.out" });
+    const dotX = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power2.out" });
+    const dotY = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power2.out" });
+    const ringX = gsap.quickTo(ring, "x", { duration: 0.26, ease: "power3.out" });
+    const ringY = gsap.quickTo(ring, "y", { duration: 0.26, ease: "power3.out" });
 
     let visible = false;
 
@@ -78,17 +78,17 @@ export function CustomCursor() {
       if (target && text) {
         // Labelled target: dashed orbit widens, medallion pops in crisp
         // (never scaled up from small text, so it stays sharp).
-        gsap.to(dash, { scale: 3.1, opacity: 0.9, duration: 0.45, ease: "back.out(1.4)" });
-        gsap.to(badge, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(1.7)" });
-        gsap.to(dot, { scale: 0, duration: 0.25 });
+        gsap.to(dash, { scale: 3.1, opacity: 0.9, duration: 0.3, ease: "back.out(1.4)" });
+        gsap.to(badge, { scale: 1, autoAlpha: 1, duration: 0.28, ease: "back.out(1.7)" });
+        gsap.to(dot, { scale: 0, duration: 0.18 });
       } else if (target) {
-        gsap.to(dash, { scale: 1.8, opacity: 1, duration: 0.35, ease: "back.out(1.6)" });
-        gsap.to(badge, { scale: 0.4, autoAlpha: 0, duration: 0.25, ease: "power2.in" });
-        gsap.to(dot, { scale: 0.5, duration: 0.3 });
+        gsap.to(dash, { scale: 1.8, opacity: 1, duration: 0.24, ease: "back.out(1.6)" });
+        gsap.to(badge, { scale: 0.4, autoAlpha: 0, duration: 0.18, ease: "power2.in" });
+        gsap.to(dot, { scale: 0.5, duration: 0.2 });
       } else {
-        gsap.to(dash, { scale: 1, opacity: 1, duration: 0.35 });
-        gsap.to(badge, { scale: 0.4, autoAlpha: 0, duration: 0.25, ease: "power2.in" });
-        gsap.to(dot, { scale: 1, duration: 0.3 });
+        gsap.to(dash, { scale: 1, opacity: 1, duration: 0.24 });
+        gsap.to(badge, { scale: 0.4, autoAlpha: 0, duration: 0.18, ease: "power2.in" });
+        gsap.to(dot, { scale: 1, duration: 0.2 });
       }
     };
 

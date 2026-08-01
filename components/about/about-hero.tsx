@@ -22,7 +22,7 @@ export function AboutHero() {
           trigger: section,
           start: "top bottom",
           end: "bottom top",
-          scrub: 1.2,
+          scrub: 0.8,
         },
       });
     },

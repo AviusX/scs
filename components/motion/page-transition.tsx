@@ -53,8 +53,8 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       });
       gsap.to(veil, {
         clipPath: `circle(${maxDim + 40}px at ${x}px ${y}px)`,
-        duration: 0.62,
-        ease: "power3.inOut",
+        duration: 0.42,
+        ease: "power2.inOut",
         onComplete: () => {
           router.push(href);
           window.scrollTo(0, 0);
@@ -103,8 +103,8 @@ function VeilDissolver({
     if (!veil) return;
     gsap.to(veil, {
       autoAlpha: 0,
-      duration: 0.55,
-      delay: 0.08,
+      duration: 0.38,
+      delay: 0.04,
       ease: "power2.out",
       onComplete: () => {
         gsap.set(veil, { pointerEvents: "none", clipPath: "none" });

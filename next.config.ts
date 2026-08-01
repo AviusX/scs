@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    // Tailwind output is small and atomic, so shipping it in <style> beats a
+    // render-blocking <link> round trip on first paint.
+    inlineCss: true,
+  },
   images: {
     remotePatterns: [
       {

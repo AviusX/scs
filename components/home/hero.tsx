@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion/gsap";
+import { useIdleReady } from "@/lib/motion/use-idle-ready";
 import { MandalaOrnament } from "@/components/ui/mandala-ornament";
 import { TransitionLink } from "@/components/motion/page-transition";
 
@@ -19,6 +20,10 @@ function riseDelay(seconds: number): CSSProperties {
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  // Three.js is the heaviest script on the page. Waiting for an idle frame
+  // keeps its parse/compile off the hydration critical path (total blocking
+  // time), while the SVG mandala below holds the composition in the meantime.
+  const mandalaReady = useIdleReady();
 
   useGSAP(
     () => {
@@ -54,7 +59,7 @@ export function Hero() {
         </div>
       </div>
 
-      <HeroMandala className="absolute inset-0" />
+      {mandalaReady ? <HeroMandala className="absolute inset-0" /> : null}
 
       <div
         data-hero-content
@@ -66,17 +71,17 @@ export function Hero() {
           aria-hidden
           className="absolute -inset-x-[18vw] -inset-y-[16vh] -z-10 bg-[radial-gradient(ellipse_62%_58%_at_center,var(--th-background)_32%,color-mix(in_srgb,var(--th-background)_84%,transparent)_54%,color-mix(in_srgb,var(--th-background)_45%,transparent)_70%,transparent_84%)]"
         />
-        <p className="kicker text-halo hero-rise" style={riseDelay(0.05)}>
+        <p className="kicker text-halo hero-rise" style={riseDelay(0.03)}>
           Original mandala paintings · Roohi Ek Ardaas
         </p>
 
         <h1 className="font-display mt-6 max-w-5xl text-[clamp(2.6rem,8.5vw,6.5rem)] leading-[1.02] text-ink">
-          <span className="hero-rise block" style={riseDelay(0.16)}>
+          <span className="hero-rise block" style={riseDelay(0.1)}>
             Sacred Circles
           </span>
           <span
             className="font-display-italic hero-rise block text-primary"
-            style={riseDelay(0.3)}
+            style={riseDelay(0.19)}
           >
             of the Soul
           </span>
@@ -84,7 +89,7 @@ export function Hero() {
 
         <p
           className="hero-rise text-halo mt-7 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg"
-          style={riseDelay(0.46)}
+          style={riseDelay(0.28)}
         >
           Every circle suggests wholeness. Every line holds meaning. One-of-a-kind
           mandalas painted in stillness, dot by dot — an inward journey you can
@@ -93,7 +98,7 @@ export function Hero() {
 
         <div
           className="hero-rise pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-4"
-          style={riseDelay(0.6)}
+          style={riseDelay(0.37)}
         >
           <TransitionLink
             href="/gallery"
@@ -118,7 +123,7 @@ export function Hero() {
           stays legible against the densest part of the mandala. */}
       <div
         className="hero-rise absolute bottom-0 left-1/2 z-10 flex w-full -translate-x-1/2 justify-center bg-gradient-to-t from-background/80 via-background/35 to-transparent pb-8 pt-16"
-        style={riseDelay(0.9)}
+        style={riseDelay(0.45)}
       >
         <div className="flex flex-col items-center gap-2 text-ink-muted">
           <span className="text-halo text-[0.65rem] tracking-[0.3em] uppercase">Scroll</span>

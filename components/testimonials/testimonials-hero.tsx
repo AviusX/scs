@@ -22,7 +22,7 @@ export function TestimonialsHero() {
           trigger: section,
           start: "top bottom",
           end: "bottom top",
-          scrub: 1.2,
+          scrub: 0.8,
         },
       });
     },

@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Testimonials",
   description:
     "What collectors feel after bringing home an original mandala painting by Ruby Bhatnagar, Roohi Ek Ardaas.",
+  alternates: { canonical: "/testimonials" },
 };
 
 async function TestimonialsSection() {

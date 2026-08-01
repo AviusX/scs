@@ -48,10 +48,13 @@ const VERTEX = /* glsl */ `
 
     vec3 pos = mix(scatter, target, p);
 
-    // Scroll: bloom outward and drift forward
+    // Scroll: bloom outward and drift forward. The forward drift is kept
+    // modest because gl_PointSize below divides by view depth — pushing
+    // particles right up to the near plane multiplies every sprite's area at
+    // the exact moment the visitor is scrolling.
     float ease = uScroll * uScroll;
     pos.xy *= 1.0 + ease * 2.6;
-    pos.z += ease * 2.2;
+    pos.z += ease * 1.2;
 
     // Cursor repulsion
     vec2 toMouse = pos.xy - uMouse;
@@ -63,7 +66,10 @@ const VERTEX = /* glsl */ `
     gl_Position = projectionMatrix * mv;
 
     float twinkle = 0.75 + 0.25 * sin(uTime * (1.2 + aTwinkle * 2.0) + aTwinkle * 40.0);
-    gl_PointSize = aSize * uPixelRatio * twinkle * (1.0 / -mv.z) * mix(0.6, 1.0, p);
+    // Shrink through the dissolve so the outward bloom costs roughly flat
+    // fill rate instead of ballooning as particles near the camera.
+    gl_PointSize =
+      aSize * uPixelRatio * twinkle * (1.0 / -mv.z) * mix(0.6, 1.0, p) * (1.0 - ease * 0.55);
 
     vColor = aColor;
     vAlpha = mix(0.35, 1.0, p) * (1.0 - ease) * twinkle;
@@ -104,7 +110,29 @@ interface RingSpec {
   size: [number, number];
 }
 
-function buildGeometry() {
+/**
+ * Fragment cost scales with the square of the device pixel ratio (both the
+ * canvas and, via uPixelRatio, every point sprite). Phones get a hard cap;
+ * desktops get a fragment budget so a 5K panel doesn't shade four times the
+ * pixels of a laptop for a picture that looks the same.
+ */
+function resolvePixelRatio(cssWidth: number, cssHeight: number) {
+  const dpr = window.devicePixelRatio || 1;
+  if (window.innerWidth < 768) return Math.min(dpr, 1.5);
+  const area = Math.max(cssWidth * cssHeight, 1);
+  const budgeted = Math.sqrt(3_200_000 / area);
+  return Math.max(1, Math.min(dpr, 2, budgeted));
+}
+
+/** Sparser field on phones, where the mandala renders at a fraction the size. */
+function resolveDensity() {
+  const w = window.innerWidth;
+  if (w < 768) return 0.45;
+  if (w < 1280) return 0.75;
+  return 1;
+}
+
+function buildGeometry(density: number) {
   const rings: RingSpec[] = [
     { radius: 0.045, count: 90, amp: 0, lobes: 0, jitter: 0.012, size: [26, 40] },
     { radius: 0.16, count: 260, amp: 0.02, lobes: 8, jitter: 0.008, size: [18, 30] },
@@ -117,7 +145,8 @@ function buildGeometry() {
     { radius: 1.08, count: 1400, amp: 0.09, lobes: 24, jitter: 0.02, size: [10, 18] },
   ];
 
-  const total = rings.reduce((n, r) => n + r.count, 0);
+  const counts = rings.map((r) => Math.max(24, Math.round(r.count * density)));
+  const total = counts.reduce((n, c) => n + c, 0);
   const positions = new Float32Array(total * 3);
   const scatters = new Float32Array(total * 3);
   const ringAttr = new Float32Array(total);
@@ -128,8 +157,9 @@ function buildGeometry() {
 
   let i = 0;
   rings.forEach((ring, ringIndex) => {
-    for (let k = 0; k < ring.count; k++) {
-      const theta = (k / ring.count) * Math.PI * 2;
+    const count = counts[ringIndex];
+    for (let k = 0; k < count; k++) {
+      const theta = (k / count) * Math.PI * 2;
       const wobble = ring.amp * Math.sin(ring.lobes * theta);
       // second harmonic gives the petals an ornate, drawn quality
       const wobble2 = ring.amp * 0.35 * Math.sin(ring.lobes * 2 * theta + 1.3);
@@ -193,11 +223,11 @@ export function HeroMandala({ className }: { className?: string }) {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 12);
     camera.position.z = 2.6;
 
-    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    let pixelRatio = resolvePixelRatio(mount.clientWidth, mount.clientHeight);
     renderer.setPixelRatio(pixelRatio);
     mount.appendChild(renderer.domElement);
 
-    const geometry = buildGeometry();
+    const geometry = buildGeometry(resolveDensity());
     const material = new THREE.ShaderMaterial({
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
@@ -220,6 +250,9 @@ export function HeroMandala({ className }: { className?: string }) {
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = mount;
+      pixelRatio = resolvePixelRatio(w, h);
+      renderer.setPixelRatio(pixelRatio);
+      material.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -251,11 +284,13 @@ export function HeroMandala({ className }: { className?: string }) {
     mount.addEventListener("pointerleave", onPointerLeave);
 
     // Assembly animation
+    // The scene now mounts on an idle frame rather than at hydration, so the
+    // assembly starts as good as immediately.
     gsap.to(material.uniforms.uProgress, {
       value: 1,
       duration: 3.4,
       ease: "power2.inOut",
-      delay: 0.35,
+      delay: 0.1,
     });
 
     // Scroll-driven dissolution
@@ -263,7 +298,7 @@ export function HeroMandala({ className }: { className?: string }) {
       trigger: mount,
       start: "top top",
       end: "bottom top",
-      scrub: 0.6,
+      scrub: 0.4,
       onUpdate: (self) => {
         material.uniforms.uScroll.value = self.progress;
       },
@@ -274,12 +309,23 @@ export function HeroMandala({ className }: { className?: string }) {
     let running = false;
     let epoch = performance.now();
     let pausedAt = 0;
+    let blanked = false;
     const tick = () => {
+      raf = requestAnimationFrame(tick);
+      // Past this point every particle is at ~zero alpha, so the draw call is
+      // pure cost — and it lands while the visitor is mid-scroll. Clear once,
+      // then idle until they scroll back up.
+      if (material.uniforms.uScroll.value > 0.97) {
+        if (blanked) return;
+        blanked = true;
+        renderer.clear();
+        return;
+      }
+      blanked = false;
       material.uniforms.uTime.value = (performance.now() - epoch) / 1000;
       const m = material.uniforms.uMouse.value as THREE.Vector2;
-      m.lerp(targetMouse, 0.08);
+      m.lerp(targetMouse, 0.14);
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
     };
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !running) {
@@ -298,7 +344,7 @@ export function HeroMandala({ className }: { className?: string }) {
     gsap.fromTo(
       renderer.domElement,
       { autoAlpha: 0 },
-      { autoAlpha: 1, duration: 1.2, delay: 0.15 },
+      { autoAlpha: 1, duration: 0.9 },
     );
 
     return () => {
