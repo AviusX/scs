@@ -61,9 +61,13 @@ export function Hero() {
 
       {mandalaReady ? <HeroMandala className="absolute inset-0" /> : null}
 
+      {/* will-change is load-bearing, not a hint: the scrub below rewrites this
+          subtree's transform and opacity on every scroll frame, and without its
+          own layer Chromium repaints the copy — halo text-shadows and all —
+          each time instead of just recompositing it. */}
       <div
         data-hero-content
-        className="pointer-events-none relative z-10 flex flex-col items-center px-6 text-center"
+        className="pointer-events-none relative z-10 flex flex-col items-center px-6 text-center will-change-[transform,opacity]"
       >
         {/* Soft halo of the page background so the copy stays legible over
             the particle mandala; feathers out so the artwork stays present. */}

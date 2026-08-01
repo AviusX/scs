@@ -154,12 +154,16 @@
    * Glyph-hugging halo. Lets small copy sit directly on the particle mandala
    * without laying an opaque plate over the artwork — the wash follows the
    * letterforms instead of boxing them.
+   *
+   * Two layers, not three. Blurred text shadows cost roughly the area of the
+   * blur, so a third 36px pass cost more to rasterize than the 8px and 20px
+   * passes put together. Any repaint of halo'd copy re-ran all three: over the
+   * hero exit that alone was 340ms of raster and a dozen dropped frames.
    */
   .text-halo {
     text-shadow:
       0 0 8px var(--th-background),
-      0 0 20px var(--th-background),
-      0 0 36px color-mix(in srgb, var(--th-background) 80%, transparent);
+      0 0 20px var(--th-background);
   }
 
   /* Small uppercase kicker labels */
